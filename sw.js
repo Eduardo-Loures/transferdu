@@ -1,7 +1,7 @@
 // TransferDU – guarda a tela do app para abrir mesmo sem internet.
 // Sempre tenta a versão mais nova primeiro; se estiver sem internet, usa a guardada.
 // (Os dados e PDFs nunca passam por aqui: ficam na pasta do computador.)
-const CACHE = 'transferdu-v1';
+const CACHE = 'transferdu-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
