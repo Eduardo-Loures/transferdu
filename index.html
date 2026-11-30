@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TransferDU</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{var tm=localStorage.getItem('transferdu_tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro');document.documentElement.dataset.tema=tm}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJhMmEyYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBhMGEwYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIHJ4PSI1MiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgcng9IjUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik02MCA3OCBIMTc4IiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNjQgNTggTDE5MCA3OCBMMTY0IDk4IiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik01MiAxNjggTDYwIDE0MCBRNjYgMTIyIDg2IDEyMCBMMTcwIDEyMCBRMTkwIDEyMiAxOTYgMTQwIEwyMDQgMTY4IFEyMTQgMTcwIDIxNCAxODIgTDIxNCAxOTYgUTIxNCAyMDQgMjA2IDIwNCBMNTAgMjA0IFE0MiAyMDQgNDIgMTk2IEw0MiAxODIgUTQyIDE3MCA1MiAxNjggWiIgZmlsbD0iI0Y1QzQwMCIvPgogIDxwYXRoIGQ9Ik03NCAxNjYgTDgwIDE0NiBRODMgMTM4IDkyIDEzOCBMMTY0IDEzOCBRMTczIDEzOCAxNzYgMTQ2IEwxODIgMTY2IFoiIGZpbGw9IiMxMTExMTEiLz4KICA8Y2lyY2xlIGN4PSI4MCIgY3k9IjIwNCIgcj0iMjAiIGZpbGw9IiMxMTExMTEiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjIwNCIgcj0iOSIgZmlsbD0iI0Y1QzQwMCIvPgogIDxjaXJjbGUgY3g9IjE3NiIgY3k9IjIwNCIgcj0iMjAiIGZpbGw9IiMxMTExMTEiLz48Y2lyY2xlIGN4PSIxNzYiIGN5PSIyMDQiIHI9IjkiIGZpbGw9IiNGNUM0MDAiLz4KPC9zdmc+Cg==">
+<style>
+  :root{
+    --amarelo:#F5C400;
+    --bg:#f7f7f5; --card:#ffffff; --ink:#1a1a1a; --muted:#6e6e6e; --line:#e7e5dd; --line2:#d6d3c7;
+    --head:#ffffff; --headInk:#1a1a1a; --acc:#F5C400; --accInk:#111; --accText:#8a6d00; --accSoft:#fbe9a0;
+    --input:#ffffff; --hover:#fbf8ec; --legend:#8a6d00; --chipOff:#a3a3a3; --sombra:rgba(0,0,0,.25); --fundo:rgba(20,20,20,.5);
+    --ok:#1f8a4c; --okbg:#e6f4ec; --warn:#b26a00; --warnbg:#fff3df;
+    --bad:#c0392b; --badbg:#fdecea; --info:#1660a8; --infobg:#e8f1fb;
+    --pur:#6a3fb5; --purbg:#f2ecfb; --gray:#5c5c5c; --graybg:#efefec;
+    color-scheme:light;
+  }
+  :root[data-tema="escuro"]{
+    --bg:#0d0d0d; --card:#181818; --ink:#f0f0f0; --muted:#a3a3a3; --line:#2c2c2c; --line2:#3d3d3d;
+    --head:#000000; --headInk:#ffffff; --acc:#F5C400; --accInk:#111; --accText:#F5C400; --accSoft:#5a4a00;
+    --input:#222222; --hover:#222019; --legend:#F5C400; --chipOff:#6f6f6f; --sombra:rgba(0,0,0,.6); --fundo:rgba(0,0,0,.65);
+    --ok:#4cc77f; --okbg:#173524; --warn:#f0a73a; --warnbg:#3a2a10; --bad:#f06b5e; --badbg:#3d1a17;
+    --info:#6aaaf0; --infobg:#162a40; --pur:#b393f0; --purbg:#2a2140; --gray:#b5b5b5; --graybg:#2a2a2a;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;transition:background .2s}
+  header{background:var(--head);color:var(--headInk);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--amarelo)}
+  header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+  header h1 img{width:30px;height:30px}
+  header h1 b{color:var(--accText)}
+  header h1 small{font-weight:400;opacity:.65;font-size:13px;letter-spacing:0}
+  .sp{flex:1}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+  button:hover{filter:brightness(.95)}
+  button.primary{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
+  button.danger{color:var(--bad);border-color:var(--badbg)}
+  button.ghost{background:transparent;color:var(--headInk);border-color:var(--line2)}
+  button.small{padding:4px 9px;font-size:12.5px}
+  button.green{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+  main{max-width:1250px;margin:0 auto;padding:20px 24px 60px}
+  .top{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+  .stat .n{font-size:26px;font-weight:700;margin-top:2px}
+  .stat .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  .stat .s{font-size:12.5px;color:var(--muted)}
+  .stat.bad .n{color:var(--bad)} .stat.warn .n{color:var(--warn)} .stat.info .n{color:var(--accText)} .stat.pur .n{color:var(--pur)} .stat.gray .n{color:var(--gray)} .stat.ok .n{color:var(--ok)}
+  .stat.active{outline:2px solid var(--acc)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px}
+  .big{font-size:28px;font-weight:700;color:var(--ok)}
+  .meses td{padding:6px 4px;border-bottom:1px solid var(--line)} .meses td:last-child{text-align:right;font-weight:600}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accSoft);border-color:var(--acc)}
+  input[type=checkbox]{accent-color:var(--amarelo)}
+  .toolbar input{max-width:300px} .toolbar select{width:auto}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+  #tabela td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.row{cursor:pointer} tr.row:hover td{background:var(--hover)}
+  .placa{font-family:Consolas,monospace;font-weight:700;letter-spacing:1px;background:var(--graybg);border-radius:5px;padding:2px 7px;display:inline-block;margin-right:6px}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .t-ok{background:var(--okbg);color:var(--ok)} .t-bad{background:var(--badbg);color:var(--bad)}
+  .t-warn{background:var(--warnbg);color:var(--warn)} .t-info{background:var(--infobg);color:var(--info)}
+  .t-pur{background:var(--purbg);color:var(--pur)} .t-gray{background:var(--graybg);color:var(--gray)}
+  .chips{display:flex;gap:3px;flex-wrap:wrap}
+  .chip{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--graybg);color:var(--chipOff);border:1px solid transparent;user-select:none}
+  .chip:hover{border-color:var(--line2)}
+  .chip.on{background:var(--okbg);color:var(--ok);font-weight:600}
+  .muted{color:var(--muted)} .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  .hint{font-size:12px;color:var(--muted);margin-top:3px}
+  /* overlays */
+  .ov{position:fixed;inset:0;background:var(--fundo);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10}
+  .ov.show{display:flex}
+  .modal{background:var(--card);border-radius:12px;width:100%;max-width:820px;box-shadow:0 20px 60px var(--sombra);max-height:calc(100vh - 60px);display:flex;flex-direction:column;border-top:4px solid var(--amarelo)}
+  .modal.sm{max-width:540px}
+  .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mh h3{margin:0;font-size:17px;flex:1}
+  .mb{padding:18px 20px;overflow-y:auto;flex:1}
+  .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px}
+  legend{font-weight:700;padding:0 6px;color:var(--legend)}
+  .g{display:grid;gap:10px}
+  .g4{grid-template-columns:1fr 2fr 2fr 1.5fr}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-radius:0;padding:7px 14px}
+  .seg button.on{background:var(--acc);color:var(--accInk);font-weight:700}
+  .steps{display:grid;gap:2px}
+  .step{display:grid;grid-template-columns:26px 1fr 160px;align-items:center;gap:10px;padding:6px 8px;border-radius:8px}
+  .step:hover{background:var(--hover)}
+  .step input[type=checkbox]{width:18px;height:18px;margin:0}
+  .step .nm{cursor:pointer}
+  .step.done .nm{color:var(--ok);font-weight:600}
+  .step .nm small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .statusbox{padding:10px 12px;border-radius:8px;margin-bottom:14px;font-weight:600}
+  .drop{border:2px dashed var(--line2);border-radius:10px;padding:14px;text-align:center;color:var(--muted);cursor:pointer}
+  .drop.over{border-color:var(--acc);background:var(--hover);color:var(--accText)}
+  .anexos{margin-top:10px;display:grid;gap:6px}
+  .anx{display:grid;grid-template-columns:24px 1fr 150px auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+  .anx .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--accText);font-weight:600}
+  .anx .nome:hover{text-decoration:underline}
+  .anx select{padding:5px 8px;font-size:13px}
+  .anx .acts{display:flex;gap:4px}
+  .choice{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:10px}
+  .choice b{display:block;font-size:15px;margin-bottom:3px}
+  .choice span{color:var(--muted);font-size:13px}
+  .choice.rec{border:2px solid var(--acc)}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border-left:4px solid var(--amarelo);padding:10px 18px;border-radius:8px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+  #toast.show{opacity:1}
+  @media (max-width:900px){.top{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:1fr 1fr}.step{grid-template-columns:26px 1fr}.step input[type=date]{grid-column:2}.anx{grid-template-columns:24px 1fr}.anx select,.anx .acts{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJhMmEyYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBhMGEwYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNDAiIHJ4PSI1MiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCIgcng9IjUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik02MCA3OCBIMTc4IiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNjQgNTggTDE5MCA3OCBMMTY0IDk4IiBzdHJva2U9IiNGNUM0MDAiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik01MiAxNjggTDYwIDE0MCBRNjYgMTIyIDg2IDEyMCBMMTcwIDEyMCBRMTkwIDEyMiAxOTYgMTQwIEwyMDQgMTY4IFEyMTQgMTcwIDIxNCAxODIgTDIxNCAxOTYgUTIxNCAyMDQgMjA2IDIwNCBMNTAgMjA0IFE0MiAyMDQgNDIgMTk2IEw0MiAxODIgUTQyIDE3MCA1MiAxNjggWiIgZmlsbD0iI0Y1QzQwMCIvPgogIDxwYXRoIGQ9Ik03NCAxNjYgTDgwIDE0NiBRODMgMTM4IDkyIDEzOCBMMTY0IDEzOCBRMTczIDEzOCAxNzYgMTQ2IEwxODIgMTY2IFoiIGZpbGw9IiMxMTExMTEiLz4KICA8Y2lyY2xlIGN4PSI4MCIgY3k9IjIwNCIgcj0iMjAiIGZpbGw9IiMxMTExMTEiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjIwNCIgcj0iOSIgZmlsbD0iI0Y1QzQwMCIvPgogIDxjaXJjbGUgY3g9IjE3NiIgY3k9IjIwNCIgcj0iMjAiIGZpbGw9IiMxMTExMTEiLz48Y2lyY2xlIGN4PSIxNzYiIGN5PSIyMDQiIHI9IjkiIGZpbGw9IiNGNUM0MDAiLz4KPC9zdmc+Cg==" alt=""><span>Transfer<b>DU</b></span><small>Elicar Veículos</small></h1>
+  <div class="sp"></div>
+  <button class="primary" id="btnInstalar" style="display:none" onclick="instalarApp()">⬇ Instalar TransferDU</button>
+  <button class="ghost" id="btnTema" onclick="trocarTema()" title="Modo claro / noturno"></button>
+  <button class="ghost" onclick="abrirCfg()" title="Configurações">⚙</button>
+  <button class="ghost" onclick="importarPasta()">📂 Importar pasta antiga</button>
+  <button class="primary" onclick="abrir()">+ Nova transferência</button>
+</header>
+<input type="file" id="impDirInput" webkitdirectory style="display:none" onchange="impDirChange(event)">
+<input type="file" id="bkpInput" accept=".json" style="display:none" onchange="restaurarBackup(event)">
+
+<main>
+  <div class="top">
+    <div class="stats" id="stats"></div>
+    <div class="panel">
+      <h2>Lucro (mão de obra recebida)</h2>
+      <div class="big" id="lucroMes">R$ 0,00</div>
+      <div class="hint" id="lucroMesInfo"></div>
+      <table class="meses" style="margin-top:10px"><tbody id="meses"></tbody></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <input id="busca" placeholder="Buscar placa, modelo, cliente..." oninput="render()">
+      <select id="fTipo" onchange="render()">
+        <option value="">Todos os tipos</option>
+        <option value="renave">RENAVE</option>
+        <option value="cliente">Cliente</option>
+        <option value="terceiro">Terceiro</option>
+      </select>
+      <select id="fStatus" onchange="render()">
+        <option value="abertas">Em aberto</option>
+        <option value="atrasada">Prazo vencido</option>
+        <option value="vencendo">Vencendo (≤ 7 dias)</option>
+        <option value="pronto">Prontos p/ enviar</option>
+        <option value="placa">Falta pedir placa</option>
+        <option value="areceber">Cliente ainda não pagou</option>
+        <option value="concluida">Concluídas (histórico)</option>
+        <option value="">Todas</option>
+      </select>
+      <div class="sp"></div>
+      <span class="muted" id="contagem"></span>
+    </div>
+    <div class="hint" style="margin:-4px 0 8px">Dica: clique nas etapas da lista para marcar/desmarcar direto, sem abrir a ficha.</div>
+    <table id="tabela">
+      <thead><tr><th>Veículo</th><th>Tipo</th><th>Cliente</th><th>Prazo</th><th>Etapas</th><th>Mão de obra</th><th>Situação</th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ONDE GUARDAR -->
+<div class="ov" id="setup">
+  <div class="modal sm">
+    <div class="mh"><h3>Onde guardar as transferências e os arquivos?</h3></div>
+    <div class="mb">
+      <button class="choice rec" onclick="escolherPasta()">
+        <b>📁 Numa pasta do computador (recomendado)</b>
+        <span>Escolha uma pasta dentro do <b>OneDrive</b> (ex.: <i>OneDrive › Elicar Transferências</i>) e você ainda fica com uma cópia na nuvem.</span>
+      </button>
+      <button class="choice" onclick="usarNavegador()">
+        <b>🌐 Só no navegador</b>
+        <span>Mais simples, mas se limparem os dados do navegador, tudo se perde.</span>
+      </button>
+      <p class="hint" id="setupHint"></p>
+      <p class="hint"><b>Já usa o TransferDU?</b> Escolha a opção da pasta e selecione a <b>mesma pasta Transferencias</b> de antes: tudo o que você já cadastrou aparece de novo.</p>
+    </div>
+    <div class="mf" id="setupFooter" style="display:none"><div class="sp"></div><button onclick="esconder('setup')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- DESBLOQUEAR -->
+<div class="ov" id="lock">
+  <div class="modal sm">
+    <div class="mh"><h3>Abrir as transferências</h3></div>
+    <div class="mb">
+      <p>As transferências estão na pasta <b id="lockNome"></b>. O navegador pede sua permissão para abrir.</p>
+      <p class="hint">Se aparecer "Permitir em todas as visitas", escolha essa opção.</p>
+    </div>
+    <div class="mf"><button onclick="mostrar('setup')">Usar outra pasta</button><div class="sp"></div><button class="primary" onclick="desbloquear()">Abrir</button></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="ov" id="cfg" onmousedown="if(foraDoModal(event,this))esconder('cfg')">
+  <div class="modal sm">
+    <div class="mh"><h3>Configurações</h3></div>
+    <div class="mb">
+      <p id="cfgLocal"></p>
+      <div class="g">
+        <button onclick="esconder('cfg');$('setupFooter').style.display='flex';mostrar('setup')">📁 Mudar onde fica guardado</button>
+        <button onclick="exportarBackup()">⬇ Baixar backup completo (com arquivos)</button>
+        <button onclick="$('bkpInput').click()">⬆ Restaurar backup</button>
+      </div>
+    </div>
+    <div class="mf"><div class="sp"></div><button onclick="esconder('cfg')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- FICHA -->
+<div class="ov" id="ov" onmousedown="if(foraDoModal(event,this))fechar()">
+  <div class="modal">
+    <div class="mh">
+      <h3 id="mTitulo">Nova transferência</h3>
+      <div class="seg" id="segTipo">
+        <button type="button" data-v="renave" title="Carro que a loja comprou (entrada no estoque)">RENAVE</button>
+        <button type="button" data-v="cliente" title="Carro que a loja vendeu">Cliente</button>
+        <button type="button" data-v="terceiro" title="Serviço para terceiros">Terceiro</button>
+      </div>
+    </div>
+    <div class="mb">
+      <div class="statusbox" id="statusBox"></div>
+
+      <div class="g g4" style="margin-bottom:14px">
+        <div><label>Placa</label><input id="placa" maxlength="8" oninput="this.value=this.value.toUpperCase()"></div>
+        <div><label>Modelo *</label><input id="modelo" placeholder="Ex.: Fiesta Sedan 2011"></div>
+        <div><label id="lbCliente">Cliente</label><input id="cliente"></div>
+        <div><label>WhatsApp</label><input id="tel" placeholder="(19) 99999-9999" oninput="mascTel(this)"></div>
+      </div>
+
+      <fieldset>
+        <legend>Onde estou</legend>
+        <label id="wrapPlaca" style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;margin:0 0 8px;padding:8px;background:var(--warnbg);border-radius:8px;cursor:pointer">
+          <input type="checkbox" id="trocaPlaca" style="width:18px;height:18px;margin:0" onchange="mudaTrocaPlaca()"> Precisa trocar a placa (Mercosul)</label>
+        <div class="steps" id="steps"></div>
+      </fieldset>
+
+      <fieldset id="fsValor">
+        <legend>Mão de obra</legend>
+        <div class="g" style="grid-template-columns:200px 1fr;align-items:end">
+          <div><label>Valor da mão de obra (R$)</label><input type="number" step="0.01" min="0" id="maoObra"></div>
+          <div class="hint">É o seu lucro. Entra no mês em que você marcar "Cliente me pagou".</div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Arquivos</legend>
+        <div class="drop" id="drop" onclick="$('fileIn').click()">
+          Arraste os PDFs e fotos aqui, ou <b>clique para escolher</b>
+        </div>
+        <input type="file" id="fileIn" multiple accept=".pdf,image/*,.doc,.docx" style="display:none" onchange="addFiles(this.files);this.value=''">
+        <div class="anexos" id="anexos"></div>
+      </fieldset>
+
+      <fieldset style="margin-bottom:0">
+        <legend>Observações</legend>
+        <textarea id="obs" rows="2" placeholder="Pendências, recados..."></textarea>
+      </fieldset>
+    </div>
+    <div class="mf">
+      <button class="danger" id="btnExcluir" onclick="excluir()">Excluir</button>
+      <div class="sp"></div>
+      <button onclick="fechar()">Cancelar</button>
+      <button class="primary" onclick="salvar()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ================= configuração =================
+const PRAZO=30; // dias, contados do preenchimento do ATPV (recibo)
+const TIPOS={renave:['RENAVE','t-info'],cliente:['Cliente','t-gray'],terceiro:['Terceiro','t-pur']};
+const ETAPAS_CLI=[
+  ['atpv','ATPV preenchido','o prazo de 30 dias começa aqui','ATPV'],['senha','Senha','já peguei a senha do cliente','Senha'],
+  ['vistoria','Vistoria feita','','Vist.'],['taxa','Taxa paga','','Taxa'],
+  ['entrada','Deu entrada no Detran','antigo "-F"','Detran'],['pronto','Documento pronto (CRLV)','antigo "-FP"','Pronto'],
+  ['placa','Placa Mercosul pedida','pedir depois do documento pronto','Placa'],
+  ['enviado','PDF enviado ao cliente','','Enviado'],['pago','Cliente me pagou','entra no lucro do mês','Pago']];
+const ETAPAS_REN=[['atpv','ATPV preenchido','o prazo de 30 dias começa aqui','ATPV'],['vistoria','Vistoria feita','','Vist.'],['taxa','Taxa paga','','Taxa'],
+  ['entrada','Lançado no RENAVE','','RENAVE'],['pronto','Em estoque confirmado','','Estoque'],
+  ['placa','Placa Mercosul pedida','','Placa']];
+// a etapa "Placa" só aparece quando a transferência precisa trocar a placa
+function etapasDe(t){return (t.tipo==='renave'?ETAPAS_REN:ETAPAS_CLI).filter(e=>e[0]!=='placa'||t.trocaPlaca)}
+const CATS=[['atpv','ATPV / CRV'],['nfe','NF-e'],['proc','Procuração'],['contrato','Contrato'],['pessoal','RG / CNH'],['endereco','Comp. endereço'],
+  ['vistoria','Vistoria'],['taxa','Comprovante taxa'],['senha','Senha Detran (print)'],['crlv','CRLV novo'],['outro','Outro']];
+
+// ================= utilidades =================
+const $=id=>document.getElementById(id);
+const isoLocal=ms=>{const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const hoje=()=>isoLocal(Date.now());
+const ehData=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fdata=s=>ehData(s)?s.split('-').reverse().join('/'):(s?'✓':'—');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const safe=s=>(String(s||'').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'')||'veiculo');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const LIMITE=1.5*1000*1000; // limite por arquivo no site do Detran (1,5 MB)
+const grande=a=>(a.tam||0)>LIMITE;
+const tamanho=b=>b>=1e6?(b/1e6).toFixed(2).replace('.',',')+' MB':Math.max(1,Math.round(b/1000))+' KB';
+function temaAtual(){return document.documentElement.dataset.tema==='escuro'?'escuro':'claro'}
+function mostraBotaoTema(){$('btnTema').textContent=temaAtual()==='escuro'?'☀️ Claro':'🌙 Noturno'}
+function trocarTema(){const t=temaAtual()==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('transferdu_tema',t)}catch(e){}mostraBotaoTema()}
+const NOMES_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fmes=m=>{const [a,b]=m.split('-');return NOMES_MES[+b-1]+'/'+a};
+function diasDesde(s){if(!ehData(s))return null;return Math.round((new Date(hoje()+'T00:00')-new Date(s+'T00:00'))/864e5)}
+function guessCat(n){n=norm(n);
+  if(/senha|login/.test(n))return'senha'; if(/crlv/.test(n))return'crlv'; if(/\bnf\b|nfe|nf-e|nota fiscal/.test(n))return'nfe';
+  if(/vistoria|laudo|\becv\b/.test(n))return'vistoria'; if(/taxa|guia|boleto|comprovante de pag/.test(n))return'taxa';
+  if(/atpv|\bcrv\b|recibo/.test(n))return'atpv'; if(/contrato/.test(n))return'contrato'; if(/proc/.test(n))return'proc';
+  if(/\brg\b|cnh|identidade|\bcpf\b/.test(n))return'pessoal'; if(/endere|comprovante|conta de/.test(n))return'endereco';
+  return'outro'}
+let toastT;function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+// clique no fundo escuro fecha, mas clique na barra de rolagem não
+function foraDoModal(e,el){return e.target===el&&e.clientX<el.clientWidth&&e.clientY<el.clientHeight}
+function mostrar(id){$(id).classList.add('show')} function esconder(id){$(id).classList.remove('show')}
+function mascTel(el){let v=el.value.replace(/\D/g,'').slice(0,11);
+  v=v.length>10?v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/,'($1) $2-$3'):v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/,'($1) $2-$3').replace(/^(\d{2})(\d{0,4})$/,'($1) $2');
+  el.value=v}
+
+// ================= IndexedDB =================
+const DB={_p:null,
+  open(){return this._p||(this._p=new Promise((res,rej)=>{const r=indexedDB.open('elicar-transferencias',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('files')};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async op(store,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const r=fn(tx.objectStore(store));
+    tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})},
+  get(s,k){return this.op(s,'readonly',st=>st.get(k))},
+  set(s,k,v){return this.op(s,'readwrite',st=>st.put(v,k))},
+  del(s,k){return this.op(s,'readwrite',st=>st.delete(k))}
+};
+
+// ================= armazenamento (pasta ou navegador) =================
+async function escrever(dir,nome,conteudo){const fh=await dir.getFileHandle(nome,{create:true});const w=await fh.createWritable();await w.write(conteudo);await w.close()}
+function criarStore(modo,dir){return{
+  modo,dir,primeiroSave:true,
+  async carregar(){
+    if(modo==='pasta'){try{const txt=await (await (await dir.getFileHandle('dados.json')).getFile()).text();return txt.trim()?(JSON.parse(txt).dados||[]):[]}
+      catch(e){if(e.name==='NotFoundError')return[];throw e}}
+    return (await DB.get('kv','dados'))||[];
+  },
+  async salvar(lista){
+    if(modo==='pasta'){
+      if(this.primeiroSave){this.primeiroSave=false;
+        try{const old=await (await (await dir.getFileHandle('dados.json')).getFile()).text();if(old.trim())await escrever(dir,'dados.anterior.json',old)}catch(e){}}
+      await escrever(dir,'dados.json',JSON.stringify({app:'elicar-transferencias',versao:3,salvoEm:new Date().toISOString(),dados:lista},null,1));
+    } else await DB.set('kv','dados',lista);
+  },
+  async pastaRec(t,create=true){const a=await dir.getDirectoryHandle('arquivos',{create});return a.getDirectoryHandle(t.pastaNome,{create})},
+  nomeArq(a){return a.arq||(a.id+'__'+safe(a.nome))}, // a.arq = nome limpo; o outro formato é das versões antigas
+  async putFile(t,a,blob){if(modo==='pasta')await escrever(await this.pastaRec(t),this.nomeArq(a),blob);else await DB.set('files',t.id+'/'+a.id,blob)},
+  async getFile(t,a){
+    if(modo==='pasta')return (await (await this.pastaRec(t,false)).getFileHandle(this.nomeArq(a))).getFile();
+    const b=await DB.get('files',t.id+'/'+a.id);if(!b)throw new Error('arquivo não encontrado');return b;
+  },
+  async delFile(t,a){try{if(modo==='pasta')await (await this.pastaRec(t,false)).removeEntry(this.nomeArq(a));else await DB.del('files',t.id+'/'+a.id)}catch(e){}},
+  async delRec(t){try{if(modo==='pasta'){const a=await dir.getDirectoryHandle('arquivos');await a.removeEntry(t.pastaNome,{recursive:true})}
+    else for(const x of t.anexos||[])await DB.del('files',t.id+'/'+x.id)}catch(e){}}
+}}
+let S=null,dados=[];
+const gravar=async()=>{try{await S.salvar(dados)}catch(e){alert('ERRO ao salvar: '+e.message+'\nConfira se a pasta ainda existe e se o navegador tem permissão.')}};
+
+// ================= início =================
+async function iniciar(){
+  let modo=null,dir=null;
+  try{modo=await DB.get('kv','modo');dir=await DB.get('kv','dir')}catch(e){}
+  if(!modo||(modo==='pasta'&&!dir)){if(!window.showDirectoryPicker)$('setupHint').textContent='Obs.: este navegador não permite usar pasta. Use o Chrome ou o Edge atualizados.';return mostrar('setup')}
+  S=criarStore(modo,dir);
+  if(modo==='pasta'){let p='prompt';try{p=await dir.queryPermission({mode:'readwrite'})}catch(e){}
+    if(p!=='granted'){$('lockNome').textContent=dir.name;return mostrar('lock')}}
+  await abrirDados();
+}
+async function desbloquear(){
+  try{const p=await S.dir.requestPermission({mode:'readwrite'});
+    if(p==='granted'){esconder('lock');await abrirDados()}else toast('Sem permissão. Clique em Abrir e escolha "Permitir".')}
+  catch(e){alert('Não consegui abrir a pasta ('+e.message+'). Escolha a pasta de novo.');esconder('lock');mostrar('setup')}
+}
+function migrar(t){ // converte registros das versões anteriores
+  t.etapas=t.etapas||{};t.anexos=t.anexos||[];
+  if(!t.tipo||t.tipo==='loja')t.tipo='cliente';
+  if(t.cliente===undefined){t.cliente=(t.tipo==='renave'?t.vendedor?.nome:t.comprador?.nome)||'';t.tel=t.comprador?.tel||t.vendedor?.tel||''}
+  if(!t.etapas.atpv&&ehData(t.dataVenda))t.etapas.atpv=t.dataVenda;
+  if(t.maoObra===undefined){t.maoObra=t.cobrado??'';if(t.recebido==='sim'&&!t.etapas.pago)t.etapas.pago='sim'}
+  return t;
+}
+// renomeia, uma única vez, pastas e arquivos salvos pelas versões antigas (com códigos no nome)
+async function organizarNomes(){
+  if(S.modo!=='pasta')return;
+  const velho=t=>/ \([a-z0-9]{5}\)$/.test(t.pastaNome||'')||(t.anexos||[]).some(a=>!a.arq);
+  const pend=dados.filter(velho);if(!pend.length)return;
+  toast('Organizando os nomes dos arquivos (só desta vez)...',60000);
+  for(const t of pend){
+    try{
+      const antigo={...t,anexos:t.anexos.map(a=>({...a}))};
+      const novo={...t,pastaNome:pastaUnica([t.placa,t.modelo].filter(Boolean).join(' ')||'veiculo',t.id),anexos:[]};
+      for(const a of antigo.anexos){
+        const na={...a,arq:arqUnico(novo.anexos,a.nome)};
+        await S.putFile(novo,na,await S.getFile(antigo,a));novo.anexos.push(na);
+      }
+      if(novo.pastaNome!==antigo.pastaNome)await S.delRec(antigo);
+      else for(const a of antigo.anexos)if(!a.arq)await S.delFile(antigo,a);
+      t.pastaNome=novo.pastaNome;t.anexos=novo.anexos;
+      await gravar();
+    }catch(e){console.warn('não consegui organizar',t.modelo,e)}
+  }
+  toast('Nomes dos arquivos organizados.');
+}
+async function abrirDados(){
+  try{dados=(await S.carregar()).map(migrar)}catch(e){alert('Erro ao ler os dados: '+e.message);dados=[]}
+  esconder('setup');esconder('lock');atualizaLocal();render();
+  await organizarNomes();render();
+}
+function atualizaLocal(){
+  $('cfgLocal').innerHTML=S.modo==='pasta'
+    ?`Guardado na pasta <b>${esc(S.dir.name)}</b> (arquivo <i>dados.json</i> e pasta <i>arquivos</i>). Não mexa nesses arquivos manualmente.`
+    :`Guardado <b>só neste navegador</b>. Recomendo mudar para uma pasta no OneDrive ou fazer backup com frequência.`;
+}
+async function escolherPasta(){
+  if(!window.showDirectoryPicker){alert('Este navegador não permite usar pasta. Use o Chrome ou o Edge atualizados, ou escolha "Só no navegador".');return}
+  let h;try{h=await showDirectoryPicker({id:'elicar-transf',mode:'readwrite',startIn:'documents'})}
+  catch(e){if(e.name!=='AbortError')alert('Não foi possível usar essa pasta: '+e.message);return}
+  await trocarPara('pasta',h);
+}
+async function usarNavegador(){await trocarPara('navegador',null)}
+async function trocarPara(modo,dir){
+  const novo=criarStore(modo,dir);
+  let destino=[];try{destino=(await novo.carregar()).map(migrar)}catch(e){alert('Não consegui ler essa pasta: '+e.message);return}
+  let lista=destino;
+  if(S&&dados.length&&!(S.modo===modo&&S.dir===dir)){
+    const faltam=dados.filter(t=>!destino.some(d=>d.id===t.id));
+    if(faltam.length&&confirm(`Copiar as ${faltam.length} transferência(s) atuais (com os arquivos) para o novo local?`)){
+      toast('Copiando arquivos, aguarde...',60000);
+      for(const t of faltam)for(const a of t.anexos||[]){try{await novo.putFile(t,a,await S.getFile(t,a))}catch(e){console.warn(e)}}
+      lista=destino.concat(faltam);toast('Cópia concluída.');
+    }
+  }
+  S=novo;dados=lista;
+  await DB.set('kv','modo',modo);await DB.set('kv','dir',dir);
+  await gravar();esconder('setup');$('setupFooter').style.display='none';atualizaLocal();render();
+}
+function abrirCfg(){if(!S)return mostrar('setup');mostrar('cfg')}
+
+// ================= status =================
+const cobra=t=>t.tipo!=='renave';
+function status(t){
+  const e=t.etapas||{};
+  if(t.tipo==='renave'){if(e.pronto)return t.trocaPlaca&&!e.placa?'placa':'concluida'}
+  else{
+    if(e.pronto&&t.trocaPlaca&&!e.placa)return'placa';
+    if(e.enviado&&e.pago)return'concluida';
+    if(e.enviado)return'areceber';
+    if(e.pronto)return'pronto';
+  }
+  if(e.entrada)return'detran';
+  const d=diasDesde(e.atpv);if(d===null)return'semAtpv';
+  const r=PRAZO-d;if(r<0)return'atrasada';if(r<=7)return'vencendo';return'andamento';
+}
+function stInfo(t,s){return{
+  semAtpv:['Aguardando ATPV','t-gray'],andamento:['Em andamento','t-gray'],vencendo:['Vencendo','t-warn'],atrasada:['Prazo vencido','t-bad'],
+  detran:[t.tipo==='renave'?'No RENAVE':'No Detran','t-info'],pronto:['Pronto — enviar','t-pur'],placa:['Pedir placa','t-warn'],areceber:['Falta pagar','t-warn'],concluida:['Concluída','t-ok']}[s]}
+function textoPrazo(t){
+  const e=t.etapas||{};
+  if(e.entrada)return'<span class="muted">—</span>';
+  const d=diasDesde(e.atpv);if(d===null)return'<span class="muted">sem ATPV</span>';
+  const r=PRAZO-d;
+  if(r<0)return`<b style="color:var(--bad)">${-r} dia${-r>1?'s':''} atrasado</b>`;
+  if(r===0)return`<b style="color:var(--warn)">Vence hoje</b>`;
+  return`${r} dia${r>1?'s':''}`;
+}
+const naoPago=t=>cobra(t)&&!t.etapas.pago&&Number(t.maoObra)>0;
+function mesDoPagamento(t){const e=t.etapas;const d=[e.pago,e.enviado,e.atpv].find(ehData)||(t.atualizadoEm||'').slice(0,10);return d.slice(0,7)}
+
+// ================= tela principal =================
+function render(){
+  if(!S)return;
+  const q=norm($('busca').value.trim()),ft=$('fTipo').value,fs=$('fStatus').value;
+  // contadores
+  const c={atrasada:0,vencendo:0,pronto:0,abertas:0,areceber:0};let valRec=0;
+  dados.forEach(t=>{const s=status(t);if(s!=='concluida')c.abertas++;if(c[s]!==undefined&&s!=='areceber')c[s]++;if(naoPago(t)){c.areceber++;valRec+=Number(t.maoObra)||0}});
+  const st=[['abertas','info','Em aberto',''],['atrasada','bad','Prazo vencido',''],['vencendo','warn','Vence em 7 dias',''],
+            ['pronto','pur','Prontos p/ enviar',''],['areceber','warn','Não pagaram',brl(valRec)],['concluida','ok','Concluídas','histórico']];
+  const nConc=dados.filter(t=>status(t)==='concluida').length;
+  $('stats').innerHTML=st.map(([k,cl,l,sub])=>`<div class="stat ${cl} ${fs===k?'active':''}" onclick="$('fStatus').value='${k}';render()">
+    <div class="l">${l}</div><div class="n">${k==='concluida'?nConc:c[k]}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`).join('');
+
+  // lucro por mês (mão de obra de quem já pagou, no mês do pagamento)
+  const porMes={};
+  dados.filter(t=>cobra(t)&&t.etapas.pago).forEach(t=>{const m=mesDoPagamento(t);porMes[m]=porMes[m]||{v:0,n:0};porMes[m].v+=Number(t.maoObra)||0;porMes[m].n++});
+  const mesAtual=hoje().slice(0,7), at=porMes[mesAtual]||{v:0,n:0};
+  $('lucroMes').textContent=brl(at.v);
+  $('lucroMesInfo').textContent=`${fmes(mesAtual)} · ${at.n} transferência(s) paga(s)`+(valRec?` · ainda a receber ${brl(valRec)}`:'');
+  const meses=Object.keys(porMes).filter(m=>m!==mesAtual).sort().reverse().slice(0,6);
+  $('meses').innerHTML=meses.map(m=>`<tr><td>${fmes(m)}</td><td class="muted">${porMes[m].n} paga(s)</td><td>${brl(porMes[m].v)}</td></tr>`).join('')
+    ||'<tr><td class="muted" colspan="3">Os meses anteriores aparecem aqui.</td></tr>';
+
+  // lista
+  let L=dados.filter(t=>{
+    const s=status(t);
+    if(ft&&t.tipo!==ft)return false;
+    if(fs==='abertas'){if(s==='concluida')return false}
+    else if(fs==='areceber'){if(!naoPago(t))return false}
+    else if(fs&&s!==fs)return false;
+    if(q&&!norm([t.placa,t.modelo,t.cliente,t.obs].join(' ')).includes(q))return false;
+    return true;
+  });
+  const ordem={atrasada:0,vencendo:1,placa:2,pronto:2,areceber:3,andamento:4,semAtpv:5,detran:6,concluida:7};
+  L.sort((a,b)=>ordem[status(a)]-ordem[status(b)]||(a.etapas.atpv||'9').localeCompare(b.etapas.atpv||'9'));
+  $('contagem').textContent=`${L.length} de ${dados.length}`;
+  $('lista').innerHTML=L.length?L.map(t=>{const s=stInfo(t,status(t)),tp=TIPOS[t.tipo];return`
+    <tr class="row" onclick="abrir('${t.id}')">
+      <td>${t.placa?`<span class="placa">${esc(t.placa)}</span>`:''}${esc(t.modelo)}${(t.anexos||[]).length?` <span class="muted" title="${t.anexos.length} arquivo(s)">📎${t.anexos.length}</span>`:''}${(t.anexos||[]).some(grande)&&status(t)!=='concluida'?' <span class="tag t-bad" title="Tem arquivo acima de 1,5 MB (limite do Detran)">⚠ +1,5 MB</span>':''}${(t.anexos||[]).some(a=>a.cat==='senha')&&status(t)!=='concluida'?' <span title="Tem print de senha do Detran">🔑</span>':''}</td>
+      <td><span class="tag ${tp[1]}">${tp[0]}</span></td>
+      <td>${esc(t.cliente||'—')}</td>
+      <td>${textoPrazo(t)}</td>
+      <td><div class="chips">${etapasDe(t).map(([k,n,,curto])=>`<span class="chip ${t.etapas[k]?'on':''}" title="${n}${t.etapas[k]?' — '+fdata(t.etapas[k]):''}" onclick="event.stopPropagation();marcarRapido('${t.id}','${k}')">${curto}</span>`).join('')}</div></td>
+      <td>${cobra(t)?(Number(t.maoObra)?brl(t.maoObra):'<span class="muted">—</span>'):'<span class="muted">—</span>'}</td>
+      <td><span class="tag ${s[1]}">${s[0]}</span></td>
+    </tr>`}).join(''):`<tr><td colspan="7" class="empty">${dados.length?'Nada com esse filtro.':'Nenhuma transferência ainda. Clique em <b>+ Nova transferência</b> ou <b>📂 Importar pasta antiga</b>.'}</td></tr>`;
+}
+async function marcarRapido(id,k){
+  const t=dados.find(x=>x.id===id);
+  if(t.etapas[k]){if(!confirm(`Desmarcar "${etapasDe(t).find(e=>e[0]===k)[1]}"?`))return;delete t.etapas[k]}
+  else t.etapas[k]=hoje();
+  t.atualizadoEm=new Date().toISOString();
+  await gravar();render();
+}
+// ================= ficha =================
+let cur=null,curNovo=false;
+function novoRegistro(){return{id:uid('t'),pastaNome:'',tipo:'cliente',placa:'',modelo:'',cliente:'',tel:'',etapas:{},maoObra:'',obs:'',anexos:[]}}
+// guarda o que está marcado na tela antes de redesenhar as etapas
+function syncEtapas(){const f=etapasForm();etapasDe(cur).forEach(([k])=>{if(f[k])cur.etapas[k]=f[k];else delete cur.etapas[k]})}
+function mudaTrocaPlaca(){syncEtapas();cur.trocaPlaca=$('trocaPlaca').checked;montarEtapas();atualizaStatusBox()}
+function setTipo(v){
+  if($('steps').children.length&&cur.tipo!==v)syncEtapas();
+  cur.tipo=v;document.querySelectorAll('#segTipo button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('fsValor').style.display=cobra(cur)?'':'none';
+  $('lbCliente').textContent=v==='renave'?'Comprado de':'Cliente';
+  montarEtapas();atualizaStatusBox();
+}
+document.querySelectorAll('#segTipo button').forEach(b=>b.onclick=()=>setTipo(b.dataset.v));
+function abrir(id){
+  if(!S)return mostrar('setup');
+  curNovo=!id;
+  cur=id?JSON.parse(JSON.stringify(dados.find(x=>x.id===id))):novoRegistro();
+  $('mTitulo').textContent=id?(cur.placa?cur.placa+' · ':'')+cur.modelo:'Nova transferência';
+  ['placa','modelo','cliente','tel','obs'].forEach(k=>$(k).value=cur[k]||'');
+  $('maoObra').value=cur.maoObra??'';
+  $('trocaPlaca').checked=!!cur.trocaPlaca;
+  $('steps').innerHTML='';setTipo(cur.tipo);renderAnexos();
+  $('btnExcluir').style.display=id?'':'none';
+  mostrar('ov');setTimeout(()=>$(id?'placa':'modelo').focus(),50);
+}
+function montarEtapas(){
+  $('steps').innerHTML=etapasDe(cur).map(([k,n,sub])=>{const v=cur.etapas[k]||'';return`
+    <div class="step ${v?'done':''}" id="st_${k}">
+      <input type="checkbox" id="ck_${k}" ${v?'checked':''} onchange="setEtapa('${k}',this.checked)">
+      <div><span class="nm" onclick="$('ck_${k}').click()">${n}</span>${sub?`<small class="muted" style="margin-left:6px;font-size:12px">${sub}</small>`:''}
+        ${k==='enviado'?` <button class="small green" type="button" style="margin-left:8px" onclick="enviarCliente()">📤 Enviar CRLV no WhatsApp</button>`:''}</div>
+      <input type="date" id="dt_${k}" value="${ehData(v)?v:''}" onchange="dataEtapa('${k}')">
+    </div>`}).join('');
+}
+function setEtapa(k,on){$('ck_'+k).checked=on;$('dt_'+k).value=on?($('dt_'+k).value||hoje()):'';$('st_'+k).classList.toggle('done',on);atualizaStatusBox()}
+function dataEtapa(k){const v=$('dt_'+k).value;$('ck_'+k).checked=!!v;$('st_'+k).classList.toggle('done',!!v);atualizaStatusBox()}
+function etapasForm(){const e={};etapasDe(cur).forEach(([k])=>{if($('ck_'+k)&&$('ck_'+k).checked)e[k]=$('dt_'+k).value||(cur.etapas[k]&&!ehData(cur.etapas[k])?cur.etapas[k]:hoje())});return e}
+function atualizaStatusBox(){
+  const t={tipo:cur.tipo,trocaPlaca:cur.trocaPlaca,etapas:etapasForm()},s=status(t),e=t.etapas,box=$('statusBox');
+  const cls=stInfo(t,s)[1];let txt;
+  const falta=etapasDe(t).filter(([k])=>!e[k]).map(x=>x[1]);
+  if(s==='concluida')txt='✔ Concluída. Fica guardada no histórico (filtro "Concluídas").';
+  else if(s==='areceber')txt='📤 PDF enviado. Falta o cliente pagar a mão de obra.';
+  else if(s==='placa')txt=(t.tipo==='renave'?'🔖 Em estoque confirmado.':'🔖 Documento pronto.')+' Falta pedir a placa Mercosul.';
+  else if(s==='pronto')txt='📄 Documento pronto. Falta enviar o PDF ao cliente.';
+  else if(s==='detran')txt=t.tipo==='renave'?'🏛 Lançado no RENAVE. Aguardando confirmar em estoque.':'🏛 Deu entrada no Detran. Aguardando o documento ficar pronto.';
+  else if(s==='semAtpv')txt='Marque "ATPV preenchido" com a data do recibo para começar a contar o prazo de 30 dias.';
+  else{const r=PRAZO-diasDesde(e.atpv),lim=new Date(e.atpv+'T00:00');lim.setDate(lim.getDate()+PRAZO);const L=lim.toLocaleDateString('pt-BR');
+    const onde=t.tipo==='renave'?'lançar no RENAVE':'dar entrada no Detran';
+    txt=r<0?`⚠ Prazo vencido há ${-r} dia(s) (venceu em ${L}). Falta ${onde}.`:`${r<=7?'⏳ ':''}Faltam ${r} dia(s) para ${onde} (até ${L}).`}
+  if(s!=='concluida'&&falta.length&&!['semAtpv'].includes(s))txt+=`  Pendente: ${falta.join(', ')}.`;
+  box.className='statusbox '+cls;box.textContent=txt;
+}
+
+// ---------- arquivos ----------
+// nome de pasta/arquivo sem códigos; se repetir, vira "nome (2)"
+function pastaUnica(base,id){base=safe(base).slice(0,60);const usados=new Set(dados.filter(t=>t.id!==id).map(t=>norm(t.pastaNome||'')));let n=base,i=2;while(usados.has(norm(n)))n=`${base} (${i++})`;return n}
+function arqUnico(lista,nome){const usados=new Set((lista||[]).map(x=>norm(S.nomeArq(x))));const n=safe(nome);if(!usados.has(norm(n)))return n;
+  const m=n.match(/^(.*?)(\.[^.]*)?$/),ext=m[2]||'';let i=2;while(usados.has(norm(`${m[1]} (${i})${ext}`)))i++;return `${m[1]} (${i})${ext}`}
+function nomePasta(){return pastaUnica([$('placa').value,$('modelo').value].filter(Boolean).join(' '),cur.id)}
+function novoAnexo(f,lista){return{id:uid('a'),nome:f.name,arq:arqUnico(lista,f.name),cat:guessCat(f.name),tam:f.size,mime:f.type||'',add:hoje()}}
+async function persistAnexos(){if(curNovo)return;const t=dados.find(x=>x.id===cur.id);if(t){t.anexos=cur.anexos;t.pastaNome=cur.pastaNome;await gravar()}}
+async function addFiles(files){
+  files=[...files];if(!files.length)return;
+  if(!cur.pastaNome)cur.pastaNome=nomePasta();
+  toast(`Guardando ${files.length} arquivo(s)...`,30000);
+  let crlv=false;
+  const novos=[];
+  for(const f of files){const a=novoAnexo(f,cur.anexos);
+    try{await S.putFile(cur,a,f);cur.anexos.push(a);novos.push(a);if(a.cat==='crlv')crlv=true}catch(e){alert(`Não consegui guardar "${f.name}": ${e.message}`)}}
+  await persistAnexos();renderAnexos();avisoGrandes(novos);
+  if(crlv&&cobra(cur)&&!$('ck_pronto').checked){['atpv','vistoria','taxa','entrada','pronto'].forEach(k=>{if(!$('ck_'+k).checked)setEtapa(k,true)});toast('CRLV anexado: marquei como "Documento pronto".')}
+  else toast('Arquivo(s) guardado(s).');
+}
+function avisoGrandes(lista){
+  const g=lista.filter(grande);if(!g.length)return;
+  const temFoto=g.some(a=>/image/.test(a.mime));
+  alert(`⚠ ${g.length===1?'Este arquivo passa':'Estes arquivos passam'} de 1,5 MB, o limite do site do Detran:\n\n`+g.map(a=>`• ${a.nome} (${tamanho(a.tam)})`).join('\n')
+    +(temFoto?'\n\nFotos: use o botão "Reduzir" ao lado do arquivo.':'')+(g.some(a=>!/image/.test(a.mime))?'\nPDF: precisa comprimir antes (ex.: site iLovePDF > Comprimir PDF) e anexar de novo.':''));
+}
+function renderAnexos(){
+  $('anexos').innerHTML=cur.anexos.map(a=>`
+    <div class="anx">
+      <span>${a.cat==='senha'?'🔑':/pdf/i.test(a.mime)||/\.pdf$/i.test(a.nome)?'📄':/image/.test(a.mime)?'🖼':'📎'}</span>
+      <div style="min-width:0"><div class="nome" title="Abrir" onclick="abrirAnexo('${a.id}')">${esc(a.nome)}</div><div class="hint">${grande(a)?`<b style="color:var(--bad)">⚠ ${tamanho(a.tam)}: acima de 1,5 MB</b>`:tamanho(a.tam||0)} · ${fdata(a.add)}</div></div>
+      <select onchange="mudaCat('${a.id}',this.value)">${CATS.map(([k,n])=>`<option value="${k}" ${a.cat===k?'selected':''}>${n}</option>`).join('')}</select>
+      <div class="acts">${grande(a)&&/image/.test(a.mime)?`<button class="small primary" type="button" title="Diminui a foto para menos de 1,5 MB" onclick="reduzirAnexo('${a.id}')">Reduzir</button>`:''}<button class="small" type="button" onclick="abrirAnexo('${a.id}')">Abrir</button><button class="small" type="button" onclick="baixarAnexo('${a.id}')">Baixar</button><button class="small danger" type="button" title="Remover" onclick="removerAnexo('${a.id}')">✕</button></div>
+    </div>`).join('');
+}
+const achaAnexo=id=>cur.anexos.find(a=>a.id===id);
+async function arquivoDe(t,a){const b=await S.getFile(t,a);return new File([b],a.nome,{type:a.mime||b.type||''})}
+function baixarArquivo(f){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function abrirAnexo(id){
+  try{const f=await arquivoDe(cur,achaAnexo(id)),url=URL.createObjectURL(f),w=window.open(url,'_blank');if(!w)baixarArquivo(f);setTimeout(()=>URL.revokeObjectURL(url),120000)}
+  catch(e){alert('Não consegui abrir o arquivo: '+e.message)}}
+async function baixarAnexo(id){try{baixarArquivo(await arquivoDe(cur,achaAnexo(id)))}catch(e){alert('Não consegui baixar: '+e.message)}}
+async function reduzirAnexo(id){
+  const a=achaAnexo(id);toast('Reduzindo a foto...',20000);
+  try{
+    const bmp=await createImageBitmap(await S.getFile(cur,a));let esc_=Math.min(1,2400/Math.max(bmp.width,bmp.height)),out=null;
+    for(let t=0;t<10;t++){
+      const c=document.createElement('canvas');c.width=Math.round(bmp.width*esc_);c.height=Math.round(bmp.height*esc_);
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,0,0,c.width,c.height);
+      for(const q of [0.85,0.75,0.65]){out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(out.size<=LIMITE*0.95)break}
+      if(out.size<=LIMITE*0.95)break;esc_*=0.8;
+    }
+    const antes=a.tam,arqAntigo=S.nomeArq(a);
+    a.nome=a.nome.replace(/\.[^.]*$/,'')+'.jpg';a.arq=arqUnico(cur.anexos.filter(x=>x!==a),a.nome);
+    await S.putFile(cur,a,out);
+    if(S.modo==='pasta'&&arqAntigo!==a.arq)await S.delFile(cur,{arq:arqAntigo});
+    a.tam=out.size;a.mime='image/jpeg';renderAnexos();await persistAnexos();
+    toast(`Foto reduzida: ${tamanho(antes)} → ${tamanho(out.size)}`);
+  }catch(e){alert('Não consegui reduzir essa foto: '+e.message)}
+}
+async function mudaCat(id,v){achaAnexo(id).cat=v;renderAnexos();await persistAnexos()}
+async function removerAnexo(id){const a=achaAnexo(id);if(!confirm(`Remover o arquivo "${a.nome}"?`))return;
+  await S.delFile(cur,a);cur.anexos=cur.anexos.filter(x=>x.id!==id);renderAnexos();await persistAnexos()}
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+
+// ---------- enviar no WhatsApp ----------
+async function enviarCliente(){
+  const crlvs=cur.anexos.filter(a=>a.cat==='crlv');
+  if(!crlvs.length){alert('Anexe primeiro o CRLV novo (tipo "CRLV novo").');return}
+  const nome=$('cliente').value.trim().split(' ')[0],placa=$('placa').value.trim(),modelo=$('modelo').value.trim();
+  const msg=`Olá${nome?' '+nome:''}! Aqui é da Elicar Veículos. A transferência do seu ${modelo}${placa?' (placa '+placa+')':''} ficou pronta. Segue o documento (CRLV) em PDF.`;
+  let files;try{files=await Promise.all(crlvs.map(a=>arquivoDe(cur,a)))}catch(e){alert('Não consegui ler o CRLV: '+e.message);return}
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text:msg});setEtapa('enviado',true);return}catch(e){if(e.name==='AbortError')return}}
+  files.forEach(baixarArquivo);
+  const tel=$('tel').value.replace(/\D/g,'');
+  if(tel.length>=10)window.open('https://wa.me/55'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  else{try{await navigator.clipboard.writeText(msg)}catch(e){}toast('Sem WhatsApp do cliente: copiei a mensagem e baixei o PDF.',6000)}
+  setTimeout(()=>{if(confirm('O CRLV foi baixado e o WhatsApp foi aberto. Anexe o PDF na conversa.\n\nJá enviou? OK marca como enviado.'))setEtapa('enviado',true)},800);
+}
+
+// ---------- salvar / excluir / fechar ----------
+async function salvar(){
+  const modelo=$('modelo').value.trim(),placa=$('placa').value.trim();
+  if(!modelo&&!placa){alert('Preencha pelo menos o modelo ou a placa.');$('modelo').focus();return}
+  if(!cur.anexos.length)cur.pastaNome=nomePasta();
+  const i=dados.findIndex(x=>x.id===cur.id);
+  cur.trocaPlaca=$('trocaPlaca').checked;
+  Object.assign(cur,{placa,modelo,cliente:$('cliente').value.trim(),tel:$('tel').value.trim(),etapas:etapasForm(),
+    maoObra:cobra(cur)&&$('maoObra').value!==''?Number($('maoObra').value):'',obs:$('obs').value.trim(),atualizadoEm:new Date().toISOString()});
+  if(cobra(cur)&&cur.etapas.pago&&!(Number(cur.maoObra)>0)&&!confirm('Você marcou "Cliente me pagou", mas a mão de obra está vazia — não vai entrar no lucro. Salvar assim mesmo?'))return;
+  const copia=JSON.parse(JSON.stringify(cur));
+  if(i>=0)dados[i]=copia;else{copia.criadoEm=copia.atualizadoEm;dados.push(copia)}
+  curNovo=false;await gravar();render();esconder('ov');
+}
+async function fechar(){
+  if(curNovo&&cur.anexos.length){if(!confirm('Esta transferência nova não foi salva. Descartar ela e os arquivos?'))return;await S.delRec(cur)}
+  esconder('ov');
+}
+async function excluir(){
+  if(!confirm(`Excluir DEFINITIVAMENTE esta transferência e os ${cur.anexos.length} arquivo(s) dela?\n\nSe ela só terminou, não precisa excluir: ela vai sozinha para "Concluídas".`))return;
+  await S.delRec(cur);dados=dados.filter(x=>x.id!==cur.id);await gravar();esconder('ov');render();
+}
+
+// ================= importar pasta antiga =================
+async function importarPasta(){
+  if(!S)return mostrar('setup');
+  if(!window.showDirectoryPicker)return $('impDirInput').click();
+  let h;try{h=await showDirectoryPicker({id:'importar-antiga',mode:'read',startIn:'desktop'})}
+  catch(e){if(e.name!=='AbortError')alert('Não consegui abrir essa pasta: '+e.message);return}
+  const arquivos=[];for await(const e of h.values())if(e.kind==='file')arquivos.push(await e.getFile());
+  await criarDePasta(h.name,arquivos);
+}
+function impDirChange(ev){const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;
+  criarDePasta(fs[0].webkitRelativePath.split('/')[0],fs.filter(f=>f.webkitRelativePath.split('/').length===2))}
+async function criarDePasta(nome,arquivos){
+  const m=nome.match(/^(.*?)\s*-\s*(FP|F)\s*$/i),base=(m?m[1]:nome).trim(),suf=m?m[2].toUpperCase():'';
+  const t=novoRegistro();t.modelo=base;t.pastaNome=pastaUnica(base,t.id);
+  const cats=arquivos.map(f=>guessCat(f.name));
+  t.tipo=/renave/i.test(nome)?'renave':cats.includes('senha')?'terceiro':'cliente';
+  const atpv=arquivos.find(f=>guessCat(f.name)==='atpv');
+  if(atpv)t.etapas.atpv=isoLocal(atpv.lastModified);
+  if(cats.includes('vistoria'))t.etapas.vistoria='sim';
+  if(cats.includes('senha'))t.etapas.senha='sim';
+  if(suf){['atpv','vistoria','taxa'].forEach(k=>t.etapas[k]=t.etapas[k]||'sim');t.etapas.entrada='sim'}
+  const crlv=arquivos.find(f=>guessCat(f.name)==='crlv');
+  if(suf==='FP'||crlv)t.etapas.pronto=crlv?isoLocal(crlv.lastModified):'sim';
+  toast(`Importando ${arquivos.length} arquivo(s)...`,60000);
+  for(const f of arquivos){const a=novoAnexo(f,t.anexos);try{await S.putFile(t,a,f);t.anexos.push(a)}catch(e){alert(`Falhou "${f.name}": ${e.message}`)}}
+  t.criadoEm=t.atualizadoEm=new Date().toISOString();
+  dados.push(t);await gravar();render();abrir(t.id);
+  toast(`"${nome}" importada como ${TIPOS[t.tipo][0]}. Confira as etapas e complete placa, cliente e mão de obra.`,7000);
+  avisoGrandes(t.anexos);
+}
+
+// ================= backup =================
+function blobParaDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+function dataURLParaBlob(u){const [h,d]=u.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'';const bin=atob(d);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
+async function exportarBackup(){
+  toast('Gerando backup, aguarde...',60000);const arquivos={};
+  for(const t of dados)for(const a of t.anexos||[]){try{arquivos[t.id+'/'+a.id]=await blobParaDataURL(await S.getFile(t,a))}catch(e){}}
+  baixarArquivo(new File([JSON.stringify({app:'elicar-transferencias',versao:3,exportadoEm:new Date().toISOString(),dados,arquivos})],`backup-transferdu-${hoje()}.json`,{type:'application/json'}));
+  toast('Backup baixado. Guarde num pendrive ou no Drive.');
+}
+async function restaurarBackup(ev){
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.dados))throw 0}catch(e){alert('Esse arquivo não é um backup válido.');return}
+  if(!confirm(`O backup tem ${j.dados.length} transferência(s). Juntar com as que estão aqui?`))return;
+  toast('Restaurando, aguarde...',60000);
+  for(const t of j.dados)for(const a of t.anexos||[]){const u=(j.arquivos||{})[t.id+'/'+a.id];if(u){try{await S.putFile(t,a,dataURLParaBlob(u))}catch(e){}}}
+  const m=new Map(dados.map(t=>[t.id,t]));j.dados.map(migrar).forEach(t=>m.set(t.id,t));dados=[...m.values()];
+  await gravar();render();esconder('cfg');toast('Backup restaurado.');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ov').classList.contains('show'))fechar();else esconder('cfg')}});
+// ===== instalar como aplicativo =====
+let pedidoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;$('btnInstalar').style.display=''});
+window.addEventListener('appinstalled',()=>{$('btnInstalar').style.display='none';toast('TransferDU instalado! Agora abra pelo ícone na área de trabalho ou no menu Iniciar.',7000)});
+async function instalarApp(){if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;$('btnInstalar').style.display='none'}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+mostraBotaoTema();
+iniciar();
+</script>
+</body>
+</html>
