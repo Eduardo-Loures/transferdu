@@ -204,6 +204,26 @@
   </div>
 </div>
 
+<!-- SCANNER -->
+<div class="ov" id="scanOv" style="z-index:20" onmousedown="if(foraDoModal(event,this))esconder('scanOv')">
+  <div class="modal sm" style="max-width:640px">
+    <div class="mh"><h3>📠 Pegar do scanner</h3><span class="muted" id="scanPasta" style="font-size:12.5px"></span></div>
+    <div class="mb">
+      <div class="g" style="grid-template-columns:200px 1fr;margin-bottom:12px">
+        <div><label>Tipo do documento</label><select id="scanCat" onchange="scanNomeAuto()"></select></div>
+        <div><label>Salvar com o nome</label><input id="scanNome"></div>
+      </div>
+      <div class="hint" style="margin:-4px 0 8px">Últimos arquivos da pasta do scanner (o mais novo já vem marcado):</div>
+      <div id="scanLista" class="anexos" style="margin-top:0"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink);font-size:13.5px;cursor:pointer">
+        <input type="checkbox" id="scanApagar" style="width:16px;height:16px;margin:0" onchange="try{localStorage.setItem('transferdu_scanApagar',this.checked?'1':'')}catch(e){}">
+        Tirar o arquivo da pasta do scanner depois de anexar</label>
+    </div>
+    <div class="mf"><button onclick="trocarPastaScanner()">Trocar pasta do scanner</button><button onclick="pegarDoScanner(true)">↻ Atualizar</button><div class="sp"></div>
+      <button onclick="esconder('scanOv')">Cancelar</button><button class="primary" onclick="anexarDoScanner()">Anexar</button></div>
+  </div>
+</div>
+
 <!-- CONFIG -->
 <div class="ov" id="cfg" onmousedown="if(foraDoModal(event,this))esconder('cfg')">
   <div class="modal sm">
@@ -212,6 +232,7 @@
       <p id="cfgLocal"></p>
       <div class="g">
         <button onclick="esconder('cfg');$('setupFooter').style.display='flex';mostrar('setup')">📁 Mudar onde fica guardado</button>
+        <button onclick="esconder('cfg');trocarPastaScanner()">📠 Escolher a pasta do scanner</button>
         <button onclick="exportarBackup()">⬇ Baixar backup completo (com arquivos)</button>
         <button onclick="$('bkpInput').click()">⬆ Restaurar backup</button>
       </div>
@@ -258,8 +279,11 @@
 
       <fieldset>
         <legend>Arquivos</legend>
-        <div class="drop" id="drop" onclick="$('fileIn').click()">
-          Arraste os PDFs e fotos aqui, ou <b>clique para escolher</b>
+        <div style="display:flex;gap:10px;align-items:stretch">
+          <button type="button" class="primary" style="white-space:nowrap;padding:0 18px" onclick="pegarDoScanner()">📠 Pegar do scanner</button>
+          <div class="drop" id="drop" style="flex:1" onclick="$('fileIn').click()">
+            Arraste os PDFs e fotos aqui, <b>clique para escolher</b>, ou cole um print com <b>Ctrl+V</b>
+          </div>
         </div>
         <input type="file" id="fileIn" multiple accept=".pdf,image/*,.doc,.docx" style="display:none" onchange="addFiles(this.files);this.value=''">
         <div class="anexos" id="anexos"></div>
@@ -614,6 +638,87 @@ async function addFiles(files){
   if(crlv&&cobra(cur)&&!$('ck_pronto').checked){['atpv','vistoria','taxa','entrada','pronto'].forEach(k=>{if(!$('ck_'+k).checked)setEtapa(k,true)});toast('CRLV anexado: marquei como "Documento pronto".')}
   else toast('Arquivo(s) guardado(s).');
 }
+// ================= scanner =================
+// O navegador não controla o scanner: o scanner salva numa pasta fixa e o app pega de lá.
+let scanDir=null, scanArqs=[];
+function haQuanto(ms){const m=Math.round((Date.now()-ms)/60000);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;return new Date(ms).toLocaleDateString('pt-BR')}
+async function permissaoScanner(){
+  let p='prompt';try{p=await scanDir.queryPermission({mode:'readwrite'})}catch(e){}
+  if(p!=='granted')p=await scanDir.requestPermission({mode:'readwrite'});
+  return p==='granted';
+}
+async function trocarPastaScanner(){
+  if(!window.showDirectoryPicker){alert('Este navegador não permite isso. Use o Chrome ou o Edge.');return}
+  alert('Escolha a pasta onde o scanner salva os arquivos.\n\nDica: crie uma pasta só para isso (ex.: "Scanner") e configure o programa do scanner para salvar sempre nela.');
+  try{scanDir=await showDirectoryPicker({id:'transferdu-scanner',mode:'readwrite',startIn:'documents'})}
+  catch(e){if(e.name!=='AbortError')alert('Não consegui usar essa pasta: '+e.message);return false}
+  await DB.set('kv','scanDir',scanDir);
+  if($('ov').classList.contains('show'))await pegarDoScanner(true);
+  else toast('Pasta do scanner: '+scanDir.name);
+  return true;
+}
+async function pegarDoScanner(atualizar){
+  if(!window.showDirectoryPicker){alert('Este navegador não permite isso. Use o Chrome ou o Edge.');return}
+  if(!scanDir)scanDir=await DB.get('kv','scanDir').catch(()=>null);
+  if(!scanDir){await trocarPastaScanner();return}
+  try{if(!await permissaoScanner()){toast('Sem permissão para abrir a pasta do scanner.');return}}
+  catch(e){alert('Não consegui abrir a pasta do scanner ('+e.message+'). Escolha de novo.');scanDir=null;await trocarPastaScanner();return}
+  const arqs=[];
+  for await(const h of scanDir.values()){
+    if(h.kind!=='file'||!/\.(pdf|jpe?g|png|webp|heic|tiff?|bmp)$/i.test(h.name))continue;
+    try{const f=await h.getFile();arqs.push({h,f})}catch(e){}
+  }
+  arqs.sort((a,b)=>b.f.lastModified-a.f.lastModified);
+  scanArqs=arqs.slice(0,10);
+  $('scanPasta').textContent='Pasta: '+scanDir.name;
+  if(!atualizar||!$('scanCat').options.length){
+    $('scanCat').innerHTML=CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+    const tem=new Set(cur.anexos.map(a=>a.cat));
+    $('scanCat').value=!tem.has('atpv')?'atpv':(cur.etapas.pronto||$('ck_pronto')?.checked)&&!tem.has('crlv')?'crlv':'outro';
+  }
+  try{$('scanApagar').checked=localStorage.getItem('transferdu_scanApagar')==='1'}catch(e){}
+  $('scanLista').innerHTML=scanArqs.length?scanArqs.map((x,i)=>`
+    <label class="anx" style="grid-template-columns:24px 1fr auto;cursor:pointer;margin:0;color:var(--ink);font-size:14px">
+      <input type="checkbox" class="scanCk" value="${i}" ${i===0?'checked':''} style="width:18px;height:18px;margin:0">
+      <div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(x.f.name)}</div>
+        <div class="hint">${haQuanto(x.f.lastModified)} · ${x.f.size>LIMITE?`<b style="color:var(--bad)">⚠ ${tamanho(x.f.size)}</b>`:tamanho(x.f.size)}</div></div>
+      <button type="button" class="small" onclick="event.preventDefault();verScan(${i})">Ver</button>
+    </label>`).join(''):'<div class="empty" style="padding:20px">Nenhum PDF ou imagem nessa pasta ainda. Escaneie e clique em ↻ Atualizar.</div>';
+  scanNomeAuto();
+  mostrar('scanOv');
+}
+function scanNomeAuto(){
+  const rot={atpv:'ATPV',nfe:'NF-e',proc:'Procuração',contrato:'Contrato',pessoal:'RG-CNH',endereco:'Comprovante endereço',vistoria:'Vistoria',
+    taxa:'Comprovante taxa',senha:'Senha',crlv:'CRLV',outro:'Documento'}[$('scanCat').value]||'Documento';
+  const quem=[$('modelo').value.trim()||$('placa').value.trim()].filter(Boolean).join(' ');
+  $('scanNome').value=rot+(quem?' '+quem:'');
+}
+async function verScan(i){const f=scanArqs[i].f,u=URL.createObjectURL(f);if(!window.open(u,'_blank'))baixarArquivo(f);setTimeout(()=>URL.revokeObjectURL(u),120000)}
+async function anexarDoScanner(){
+  const sel=[...document.querySelectorAll('.scanCk:checked')].map(c=>scanArqs[+c.value]);
+  if(!sel.length){alert('Marque pelo menos um arquivo.');return}
+  const base=safe($('scanNome').value.trim()||'Documento'),cat=$('scanCat').value;
+  const files=sel.map(x=>{const ext=(x.f.name.match(/\.[^.]+$/)||[''])[0].toLowerCase();return new File([x.f],base+ext,{type:x.f.type,lastModified:x.f.lastModified})});
+  esconder('scanOv');
+  const antes=cur.anexos.length;
+  await addFiles(files);
+  cur.anexos.slice(antes).forEach(a=>a.cat=cat);renderAnexos();await persistAnexos();
+  if(cat==='crlv'&&cobra(cur)&&!$('ck_pronto').checked){['atpv','vistoria','taxa','entrada','pronto'].forEach(k=>{if($('ck_'+k)&&!$('ck_'+k).checked)setEtapa(k,true)})}
+  if(cat==='atpv'&&$('ck_atpv')&&!$('ck_atpv').checked)setEtapa('atpv',true);
+  if($('scanApagar').checked&&cur.anexos.length>antes){
+    for(const x of sel){try{await scanDir.removeEntry(x.f.name)}catch(e){console.warn(e)}}
+    toast('Anexado e retirado da pasta do scanner.');
+  }
+}
+// colar print (Ctrl+V) direto na ficha
+document.addEventListener('paste',e=>{
+  if(!$('ov').classList.contains('show')||$('scanOv').classList.contains('show'))return;
+  const fs=[...(e.clipboardData?.files||[])];if(!fs.length)return;
+  e.preventDefault();
+  const d=new Date(),carimbo=`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`;
+  addFiles(fs.map((f,i)=>new File([f],/^image\.\w+$/i.test(f.name)||!f.name?`Print ${carimbo}${i?' '+(i+1):''}.${(f.type.split('/')[1]||'png').replace('jpeg','jpg')}`:f.name,{type:f.type})));
+});
+
 function avisoGrandes(lista){
   const g=lista.filter(grande);if(!g.length)return;
   const temFoto=g.some(a=>/image/.test(a.mime));
@@ -751,7 +856,7 @@ async function restaurarBackup(ev){
   await gravar();render();esconder('cfg');toast('Backup restaurado.');
 }
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ov').classList.contains('show'))fechar();else esconder('cfg')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('scanOv').classList.contains('show'))esconder('scanOv');else if($('ov').classList.contains('show'))fechar();else esconder('cfg')}});
 // ===== instalar como aplicativo =====
 let pedidoInstalar=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;$('btnInstalar').style.display=''});
