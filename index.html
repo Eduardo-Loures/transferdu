@@ -423,26 +423,35 @@ function migrar(t){ // converte registros das versões anteriores
   return t;
 }
 // renomeia, uma única vez, pastas e arquivos salvos pelas versões antigas (com códigos no nome)
+// a pasta de cada carro acompanha o modelo (ex.: "TRACKER 18"); corrige nomes antigos ou que mudaram
+function pastaDesejada(t){return pastaUnica(t.modelo||t.placa||'veiculo',t.id)}
 async function organizarNomes(){
   if(S.modo!=='pasta')return;
-  const velho=t=>/ \([a-z0-9]{5}\)$/.test(t.pastaNome||'')||(t.anexos||[]).some(a=>!a.arq);
-  const pend=dados.filter(velho);if(!pend.length)return;
-  toast('Organizando os nomes dos arquivos (só desta vez)...',60000);
+  const precisa=t=>norm(t.pastaNome||'')!==norm(pastaDesejada(t))||(t.anexos||[]).some(a=>!a.arq);
+  const pend=dados.filter(precisa);if(!pend.length)return;
+  toast('Organizando as pastas dos carros...',60000);
   for(const t of pend){
     try{
-      const antigo={...t,anexos:t.anexos.map(a=>({...a}))};
-      const novo={...t,pastaNome:pastaUnica([t.placa,t.modelo].filter(Boolean).join(' ')||'veiculo',t.id),anexos:[]};
+      const antigo={...t,anexos:(t.anexos||[]).map(a=>({...a}))};
+      const destino=norm(t.pastaNome||'')===norm(pastaDesejada(t))?t.pastaNome:pastaDesejada(t);
+      const mesmaPasta=destino===antigo.pastaNome;
+      const novo={...t,pastaNome:destino,anexos:[]};
+      if(mesmaPasta)novo.anexos=antigo.anexos.filter(a=>a.arq);
       for(const a of antigo.anexos){
+        if(mesmaPasta&&a.arq)continue; // já está certo
         const na={...a,arq:arqUnico(novo.anexos,a.nome)};
         await S.putFile(novo,na,await S.getFile(antigo,a));novo.anexos.push(na);
       }
-      if(novo.pastaNome!==antigo.pastaNome)await S.delRec(antigo);
-      else for(const a of antigo.anexos)if(!a.arq)await S.delFile(antigo,a);
+      if(!mesmaPasta){
+        for(const a of antigo.anexos)await S.delFile(antigo,a);
+        try{await (await S.dir.getDirectoryHandle('arquivos')).removeEntry(antigo.pastaNome)}catch(e){} // só apaga a pasta velha se ficou vazia
+      } else for(const a of antigo.anexos)if(!a.arq)await S.delFile(antigo,a);
+      const ordem=new Map(antigo.anexos.map((a,i)=>[a.id,i]));novo.anexos.sort((x,y)=>ordem.get(x.id)-ordem.get(y.id));
       t.pastaNome=novo.pastaNome;t.anexos=novo.anexos;
       await gravar();
     }catch(e){console.warn('não consegui organizar',t.modelo,e)}
   }
-  toast('Nomes dos arquivos organizados.');
+  toast('Pastas organizadas.');
 }
 async function abrirDados(){
   try{dados=(await S.carregar()).map(migrar)}catch(e){alert('Erro ao ler os dados: '+e.message);dados=[]}
@@ -623,7 +632,7 @@ function atualizaStatusBox(){
 function pastaUnica(base,id){base=safe(base).slice(0,60);const usados=new Set(dados.filter(t=>t.id!==id).map(t=>norm(t.pastaNome||'')));let n=base,i=2;while(usados.has(norm(n)))n=`${base} (${i++})`;return n}
 function arqUnico(lista,nome){const usados=new Set((lista||[]).map(x=>norm(S.nomeArq(x))));const n=safe(nome);if(!usados.has(norm(n)))return n;
   const m=n.match(/^(.*?)(\.[^.]*)?$/),ext=m[2]||'';let i=2;while(usados.has(norm(`${m[1]} (${i})${ext}`)))i++;return `${m[1]} (${i})${ext}`}
-function nomePasta(){return pastaUnica([$('placa').value,$('modelo').value].filter(Boolean).join(' '),cur.id)}
+function nomePasta(){return pastaUnica($('modelo').value.trim()||$('placa').value.trim()||'veiculo',cur.id)}
 function novoAnexo(f,lista){return{id:uid('a'),nome:f.name,arq:arqUnico(lista,f.name),cat:guessCat(f.name),tam:f.size,mime:f.type||'',add:hoje()}}
 async function persistAnexos(){if(curNovo)return;const t=dados.find(x=>x.id===cur.id);if(t){t.anexos=cur.anexos;t.pastaNome=cur.pastaNome;await gravar()}}
 async function addFiles(files){
@@ -796,6 +805,7 @@ async function salvar(){
   const copia=JSON.parse(JSON.stringify(cur));
   if(i>=0)dados[i]=copia;else{copia.criadoEm=copia.atualizadoEm;dados.push(copia)}
   curNovo=false;await gravar();render();esconder('ov');
+  await organizarNomes();render(); // se o modelo mudou, a pasta acompanha
 }
 async function fechar(){
   if(curNovo&&cur.anexos.length){if(!confirm('Esta transferência nova não foi salva. Descartar ela e os arquivos?'))return;await S.delRec(cur)}
