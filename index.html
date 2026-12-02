@@ -216,11 +216,33 @@
       <div class="hint" style="margin:-4px 0 8px">Últimos arquivos da pasta do scanner (o mais novo já vem marcado):</div>
       <div id="scanLista" class="anexos" style="margin-top:0"></div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink);font-size:13.5px;cursor:pointer">
+        <input type="checkbox" id="scanJuntar" style="width:16px;height:16px;margin:0">
+        Juntar as fotos marcadas em um único PDF (na ordem da lista)</label>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:13.5px;cursor:pointer">
         <input type="checkbox" id="scanApagar" style="width:16px;height:16px;margin:0" onchange="try{localStorage.setItem('transferdu_scanApagar',this.checked?'1':'')}catch(e){}">
         Tirar o arquivo da pasta do scanner depois de anexar</label>
     </div>
     <div class="mf"><button onclick="trocarPastaScanner()">Trocar pasta do scanner</button><button onclick="pegarDoScanner(true)">↻ Atualizar</button><div class="sp"></div>
       <button onclick="esconder('scanOv')">Cancelar</button><button class="primary" onclick="anexarDoScanner()">Anexar</button></div>
+  </div>
+</div>
+
+<!-- JUNTAR FOTOS EM PDF -->
+<div class="ov" id="juntarOv" style="z-index:20" onmousedown="if(foraDoModal(event,this))esconder('juntarOv')">
+  <div class="modal sm" style="max-width:620px">
+    <div class="mh"><h3>🧩 Juntar fotos em PDF</h3></div>
+    <div class="mb">
+      <div class="g" style="grid-template-columns:200px 1fr;margin-bottom:12px">
+        <div><label>Tipo do documento</label><select id="juntarCat" onchange="juntarNomeAuto()"></select></div>
+        <div><label>Nome do PDF</label><input id="juntarNome"></div>
+      </div>
+      <div class="hint" style="margin:-4px 0 8px">Marque as fotos e ajuste a ordem das páginas com ↑ ↓:</div>
+      <div id="juntarLista" class="anexos" style="margin-top:0"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink);font-size:13.5px;cursor:pointer">
+        <input type="checkbox" id="juntarApagar" style="width:16px;height:16px;margin:0" onchange="try{localStorage.setItem('transferdu_juntarApagar',this.checked?'1':'')}catch(e){}">
+        Remover as fotos depois de gerar o PDF (fica só o PDF)</label>
+    </div>
+    <div class="mf"><div class="sp"></div><button onclick="esconder('juntarOv')">Cancelar</button><button class="primary" onclick="gerarPdfJuntado()">Gerar PDF</button></div>
   </div>
 </div>
 
@@ -281,6 +303,7 @@
         <legend>Arquivos</legend>
         <div style="display:flex;gap:10px;align-items:stretch">
           <button type="button" class="primary" style="white-space:nowrap;padding:0 18px" onclick="pegarDoScanner()">📠 Pegar do scanner</button>
+          <button type="button" style="white-space:nowrap;padding:0 14px" onclick="abrirJuntar()" title="Junta várias fotos (ex.: páginas da procuração) em um único PDF">🧩 Juntar fotos em PDF</button>
           <div class="drop" id="drop" style="flex:1" onclick="$('fileIn').click()">
             Arraste os PDFs e fotos aqui, <b>clique para escolher</b>, ou cole um print com <b>Ctrl+V</b>
           </div>
@@ -707,7 +730,13 @@ async function anexarDoScanner(){
   const sel=[...document.querySelectorAll('.scanCk:checked')].map(c=>scanArqs[+c.value]);
   if(!sel.length){alert('Marque pelo menos um arquivo.');return}
   const base=safe($('scanNome').value.trim()||'Documento'),cat=$('scanCat').value;
-  const files=sel.map(x=>{const ext=(x.f.name.match(/\.[^.]+$/)||[''])[0].toLowerCase();return new File([x.f],base+ext,{type:x.f.type,lastModified:x.f.lastModified})});
+  let files=sel.map(x=>{const ext=(x.f.name.match(/\.[^.]+$/)||[''])[0].toLowerCase();return new File([x.f],base+ext,{type:x.f.type,lastModified:x.f.lastModified})});
+  if($('scanJuntar').checked&&sel.length>1){
+    if(!sel.every(x=>ehImagem(x.f))){alert('Para juntar em PDF, marque só fotos/imagens (JPG, PNG).');return}
+    toast('Montando o PDF...',30000);
+    try{files=[new File([await fotosParaPdf(sel.map(x=>x.f))],base+'.pdf',{type:'application/pdf'})]}
+    catch(e){alert('Não consegui montar o PDF: '+e.message);return}
+  }
   esconder('scanOv');
   const antes=cur.anexos.length;
   await addFiles(files);
@@ -727,6 +756,91 @@ document.addEventListener('paste',e=>{
   const d=new Date(),carimbo=`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`;
   addFiles(fs.map((f,i)=>new File([f],/^image\.\w+$/i.test(f.name)||!f.name?`Print ${carimbo}${i?' '+(i+1):''}.${(f.type.split('/')[1]||'png').replace('jpeg','jpg')}`:f.name,{type:f.type})));
 });
+
+// ================= juntar fotos em um PDF =================
+const ehImagem=f=>/^image\//.test(f.type||f.mime||'')||/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name||f.nome||'');
+// converte uma foto em JPEG (já girada certo), limitando o tamanho
+async function fotoParaJpeg(blob,maxLado,qual){
+  const bmp=await createImageBitmap(blob);const esc_=Math.min(1,maxLado/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*esc_);c.height=Math.round(bmp.height*esc_);
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,0,0,c.width,c.height);
+  const j=await new Promise(r=>c.toBlob(r,'image/jpeg',qual));
+  return{bytes:new Uint8Array(await j.arrayBuffer()),w:c.width,h:c.height};
+}
+// monta um PDF simples: uma foto por página, página do tamanho da foto (largura A4)
+function pdfDeJpegs(imgs){
+  const enc=new TextEncoder(),partes=[],offs=[];let pos=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;partes.push(b);pos+=b.length};
+  const obj=(id,fn)=>{offs[id]=pos;add(id+' 0 obj\n');fn();add('\nendobj\n')};
+  add('%PDF-1.4\n');add(new Uint8Array([37,226,227,207,211,10]));
+  const n=imgs.length,total=2+3*n;
+  obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>add(`<</Type/Pages/Kids[${imgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')}]/Count ${n}>>`));
+  imgs.forEach((im,i)=>{
+    const pg=3+3*i,ct=4+3*i,ig=5+3*i,W=595.28,H=+(W*im.h/im.w).toFixed(2);
+    obj(pg,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 ${ig} 0 R>>>>/Contents ${ct} 0 R>>`));
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(ct,()=>add(`<</Length ${cs.length}>>stream\n${cs}\nendstream`));
+    obj(ig,()=>{add(`<</Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${im.bytes.length}>>stream\n`);add(im.bytes);add('\nendstream')});
+  });
+  const xref=pos;
+  add(`xref\n0 ${total+1}\n0000000000 65535 f \n`);
+  for(let id=1;id<=total;id++)add(String(offs[id]).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<</Size ${total+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(partes,{type:'application/pdf'});
+}
+// junta as fotos e tenta ficar abaixo de 1,5 MB (limite do Detran)
+async function fotosParaPdf(blobs){
+  let pdf=null;
+  for(const [lado,q] of [[2400,0.85],[2000,0.8],[1800,0.72],[1600,0.65],[1400,0.6],[1200,0.55]]){
+    const imgs=[];for(const b of blobs)imgs.push(await fotoParaJpeg(b,lado,q));
+    pdf=pdfDeJpegs(imgs);if(pdf.size<=LIMITE*0.95)break;
+  }
+  return pdf;
+}
+let juntarOrdem=[];
+function abrirJuntar(){
+  const fotos=cur.anexos.filter(ehImagem);
+  if(fotos.length<2){alert('É preciso ter pelo menos 2 fotos anexadas nesta transferência para juntar.\n\nAnexe as fotos (ex.: as páginas da procuração) e tente de novo.');return}
+  juntarOrdem=fotos.map(a=>({id:a.id,on:true}));
+  $('juntarCat').innerHTML=CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  const cats=new Set(fotos.map(a=>a.cat).filter(c=>c!=='outro'));
+  $('juntarCat').value=cats.size===1?[...cats][0]:'proc';
+  try{$('juntarApagar').checked=localStorage.getItem('transferdu_juntarApagar')==='1'}catch(e){}
+  juntarNomeAuto();renderJuntar();mostrar('juntarOv');
+}
+function juntarNomeAuto(){
+  const rot={atpv:'ATPV',nfe:'NF-e',proc:'Procuração',contrato:'Contrato',pessoal:'RG-CNH',endereco:'Comprovante endereço',vistoria:'Vistoria',
+    taxa:'Comprovante taxa',senha:'Senha',crlv:'CRLV',outro:'Documento'}[$('juntarCat').value]||'Documento';
+  const quem=$('modelo').value.trim()||$('placa').value.trim();
+  $('juntarNome').value=rot+(quem?' '+quem:'');
+}
+function renderJuntar(){
+  $('juntarLista').innerHTML=juntarOrdem.map((o,i)=>{const a=achaAnexo(o.id);return`
+    <div class="anx" style="grid-template-columns:24px 40px 1fr auto">
+      <input type="checkbox" ${o.on?'checked':''} onchange="juntarOrdem[${i}].on=this.checked" style="width:18px;height:18px;margin:0">
+      <b class="muted">${o.on?'pág.':''}</b>
+      <div style="min-width:0"><div class="nome" onclick="abrirAnexo('${a.id}')">${esc(a.nome)}</div><div class="hint">${tamanho(a.tam||0)}</div></div>
+      <div class="acts"><button class="small" type="button" ${i?'':'disabled'} onclick="moverJuntar(${i},-1)">↑</button><button class="small" type="button" ${i<juntarOrdem.length-1?'':'disabled'} onclick="moverJuntar(${i},1)">↓</button></div>
+    </div>`}).join('');
+  let n=0;document.querySelectorAll('#juntarLista .anx').forEach((el,i)=>{el.querySelector('b').textContent=juntarOrdem[i].on?'pág. '+(++n):''});
+}
+function moverJuntar(i,d){const j=i+d;[juntarOrdem[i],juntarOrdem[j]]=[juntarOrdem[j],juntarOrdem[i]];renderJuntar()}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#juntarLista'))renderJuntar()});
+async function gerarPdfJuntado(){
+  const sel=juntarOrdem.filter(o=>o.on).map(o=>achaAnexo(o.id));
+  if(sel.length<2){alert('Marque pelo menos 2 fotos.');return}
+  const nome=safe($('juntarNome').value.trim()||'Documento')+'.pdf',cat=$('juntarCat').value,apagar=$('juntarApagar').checked;
+  toast('Montando o PDF...',30000);
+  let pdf;try{pdf=await fotosParaPdf(await Promise.all(sel.map(a=>S.getFile(cur,a))))}catch(e){alert('Não consegui montar o PDF: '+e.message);return}
+  esconder('juntarOv');
+  const antes=cur.anexos.length;
+  await addFiles([new File([pdf],nome,{type:'application/pdf'})]);
+  cur.anexos.slice(antes).forEach(a=>a.cat=cat);
+  if(apagar&&cur.anexos.length>antes){for(const a of sel)await S.delFile(cur,a);const ids=new Set(sel.map(a=>a.id));cur.anexos=cur.anexos.filter(a=>!ids.has(a.id))}
+  renderAnexos();await persistAnexos();
+  toast(`PDF criado: ${nome} (${sel.length} páginas, ${tamanho(pdf.size)})`,5000);
+}
 
 function avisoGrandes(lista){
   const g=lista.filter(grande);if(!g.length)return;
@@ -866,7 +980,7 @@ async function restaurarBackup(ev){
   await gravar();render();esconder('cfg');toast('Backup restaurado.');
 }
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('scanOv').classList.contains('show'))esconder('scanOv');else if($('ov').classList.contains('show'))fechar();else esconder('cfg')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('juntarOv').classList.contains('show'))esconder('juntarOv');else if($('scanOv').classList.contains('show'))esconder('scanOv');else if($('ov').classList.contains('show'))fechar();else esconder('cfg')}});
 // ===== instalar como aplicativo =====
 let pedidoInstalar=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;$('btnInstalar').style.display=''});
